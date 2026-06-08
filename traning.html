@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Träning 💪</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', sans-serif;
+  background: #F2F2F7;
+  display: flex;
+  justify-content: center;
+  padding: 20px 0 40px;
+  min-height: 100vh;
+}
+.app {
+  max-width: 680px;
+  width: 100%;
+  background: #F2F2F7;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.header {
+  background: #fff;
+  padding: 20px 20px 0;
+  border-bottom: 0.5px solid rgba(0,0,0,0.12);
+}
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.header-top h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1C1C1E;
+  letter-spacing: -0.4px;
+}
+.add-btn {
+  background: #0071e3;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 8px 18px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.add-btn:hover { background: #0077ed; }
+.add-btn:active { background: #005bb5; }
+.tabs { display: flex; }
+.tab {
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #8E8E93;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.tab.active { color: #0071e3; border-bottom-color: #0071e3; }
+.content { padding: 16px; }
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 14px;
+  border: 0.5px solid rgba(0,0,0,0.08);
+}
+.stat-icon { font-size: 22px; margin-bottom: 6px; }
+.stat-value { font-size: 24px; font-weight: 700; color: #1C1C1E; letter-spacing: -0.5px; }
+.stat-label { font-size: 11px; color: #8E8E93; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #8E8E93;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+  margin-top: 4px;
+}
+.workout-list { display: flex; flex-direction: column; gap: 8px; }
+.workout-item {
+  background: #fff;
+  border-radius: 14px;
+  padding: 14px 16px;
+  border: 0.5px solid rgba(0,0,0,0.08);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.workout-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.icon-red { background: #FFE5E5; }
+.icon-blue { background: #E5F0FF; }
+.icon-green { background: #E5F7EE; }
+.icon-orange { background: #FFF0E5; }
+.icon-purple { background: #F0E5FF; }
+.workout-info { flex: 1; }
+.workout-name { font-size: 15px; font-weight: 500; color: #1C1C1E; }
+.workout-meta { font-size: 13px; color: #8E8E93; margin-top: 2px; }
+.workout-right { text-align: right; }
+.workout-kcal { font-size: 15px; font-weight: 600; color: #FF6B00; }
+.workout-date { font-size: 12px; color: #AEAEB2; margin-top: 2px; }
+.empty-state { text-align: center; padding: 40px 20px; color: #8E8E93; }
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 15px; }
+.week-bar {
+  background: #fff;
+  border-radius: 14px;
+  padding: 14px 16px;
+  border: 0.5px solid rgba(0,0,0,0.08);
+  margin-bottom: 16px;
+}
+.week-header { font-size: 13px; font-weight: 600; color: #8E8E93; text-transform: uppercase; letter-spacing: 0.5px; }
+.week-days { display: flex; justify-content: space-between; margin-top: 10px; }
+.day-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.day-label { font-size: 11px; color: #AEAEB2; }
+.day-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+.day-active { background: #0071e3; color: white; }
+.day-inactive { background: #F2F2F7; color: #AEAEB2; }
+.day-today { border: 2px solid #0071e3; color: #0071e3; }
+
+/* Modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 100;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  padding: 24px 20px 32px;
+  width: 100%;
+  max-width: 680px;
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.modal-handle {
+  width: 36px;
+  height: 4px;
+  background: #D1D1D6;
+  border-radius: 2px;
+  margin: 0 auto 20px;
+}
+.modal h2 { font-size: 20px; font-weight: 700; margin-bottom: 20px; color: #1C1C1E; }
+.form-group { margin-bottom: 14px; }
+.form-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8E8E93;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  display: block;
+  margin-bottom: 6px;
+}
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 0.5px solid #C7C7CC;
+  background: #F2F2F7;
+  font-size: 15px;
+  color: #1C1C1E;
+  font-family: inherit;
+  outline: none;
+}
+.form-group input:focus, .form-group select:focus { border-color: #0071e3; background: #fff; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.type-picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.type-opt {
+  border: 0.5px solid #E5E5EA;
+  border-radius: 12px;
+  padding: 10px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: #F2F2F7;
+}
+.type-opt .t-icon { font-size: 24px; display: block; }
+.type-opt .t-name { font-size: 11px; color: #8E8E93; margin-top: 4px; display: block; }
+.type-opt.selected { border-color: #0071e3; background: #E5F0FF; }
+.type-opt.selected .t-name { color: #0071e3; font-weight: 600; }
+.form-label-sm {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8E8E93;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 8px;
+  display: block;
+}
+.form-actions { display: flex; gap: 10px; margin-top: 20px; }
+.btn-cancel {
+  flex: 1;
+  padding: 13px;
+  border-radius: 12px;
+  border: 0.5px solid #C7C7CC;
+  background: #F2F2F7;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  color: #1C1C1E;
+  font-family: inherit;
+}
+.btn-save {
+  flex: 2;
+  padding: 13px;
+  border-radius: 12px;
+  border: none;
+  background: #0071e3;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-save:hover { background: #0077ed; }
+.hidden { display: none; }
+.bar-bg { background: #F2F2F7; border-radius: 4px; height: 6px; overflow: hidden; }
+.bar-fill { background: #0071e3; height: 100%; border-radius: 4px; transition: width 0.4s; }
+.alltime-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.alltime-card { background: #F2F2F7; border-radius: 12px; padding: 12px; }
+.alltime-icon { font-size: 20px; margin-bottom: 4px; }
+.alltime-val { font-size: 22px; font-weight: 700; color: #1C1C1E; }
+.alltime-lbl { font-size: 11px; color: #8E8E93; margin-top: 2px; }
+
+@media (max-width: 500px) {
+  .form-row { grid-template-columns: 1fr 1fr; }
+  .summary-grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <h1>Träning 💪</h1>
+      <button class="add-btn" onclick="openModal()"><span style="font-size:18px">+</span> Lägg till</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'overview')">Översikt</button>
+      <button class="tab" onclick="switchTab(this,'history')">Historik</button>
+      <button class="tab" onclick="switchTab(this,'stats')">Statistik</button>
+    </div>
+  </div>
+
+  <div class="content" id="tab-overview">
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-value" id="total-kcal">0</div>
+        <div class="stat-label">kcal denna vecka</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏱</div>
+        <div class="stat-value" id="total-min">0</div>
+        <div class="stat-label">minuter</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value" id="total-sessions">0</div>
+        <div class="stat-label">pass</div>
+      </div>
+    </div>
+    <div class="week-bar">
+      <div class="week-header">Veckans aktivitet</div>
+      <div class="week-days" id="week-days"></div>
+    </div>
+    <div class="section-title">Senaste pass</div>
+    <div class="workout-list" id="recent-list"></div>
+  </div>
+
+  <div class="content hidden" id="tab-history">
+    <div class="section-title">Alla pass</div>
+    <div class="workout-list" id="history-list"></div>
+  </div>
+
+  <div class="content hidden" id="tab-stats">
+    <div style="background:#fff;border-radius:14px;padding:16px;border:0.5px solid rgba(0,0,0,0.08);margin-bottom:12px;">
+      <div class="section-title" style="margin-bottom:12px;">Fördelning per träningstyp</div>
+      <div id="type-stats"></div>
+    </div>
+    <div style="background:#fff;border-radius:14px;padding:16px;border:0.5px solid rgba(0,0,0,0.08);">
+      <div class="section-title" style="margin-bottom:12px;">Totalt all tid</div>
+      <div class="alltime-grid" id="all-time-stats"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>Nytt träningspass</h2>
+    <span class="form-label-sm">Typ av träning</span>
+    <div class="type-picker" id="type-picker">
+      <div class="type-opt selected" onclick="selectType(this,'Löpning','🏃')"><span class="t-icon">🏃</span><span class="t-name">Löpning</span></div>
+      <div class="type-opt" onclick="selectType(this,'Styrka','🏋️')"><span class="t-icon">🏋️</span><span class="t-name">Styrka</span></div>
+      <div class="type-opt" onclick="selectType(this,'Cykling','🚴')"><span class="t-icon">🚴</span><span class="t-name">Cykling</span></div>
+      <div class="type-opt" onclick="selectType(this,'Simning','🏊')"><span class="t-icon">🏊</span><span class="t-name">Simning</span></div>
+      <div class="type-opt" onclick="selectType(this,'Yoga','🧘')"><span class="t-icon">🧘</span><span class="t-name">Yoga</span></div>
+      <div class="type-opt" onclick="selectType(this,'HIIT','⚡')"><span class="t-icon">⚡</span><span class="t-name">HIIT</span></div>
+      <div class="type-opt" onclick="selectType(this,'Fotboll','⚽')"><span class="t-icon">⚽</span><span class="t-name">Fotboll</span></div>
+      <div class="type-opt" onclick="selectType(this,'Annat','🤸')"><span class="t-icon">🤸</span><span class="t-name">Annat</span></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Minuter</label>
+        <input type="number" id="inp-duration" placeholder="45" min="1" max="600">
+      </div>
+      <div class="form-group">
+        <label>Kcal</label>
+        <input type="number" id="inp-kcal" placeholder="350" min="0">
+      </div>
+      <div class="form-group">
+        <label>Datum</label>
+        <input type="date" id="inp-date">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Anteckning (valfritt)</label>
+      <input type="text" id="inp-note" placeholder="T.ex. utomhuslöpning i parken">
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeModal()">Avbryt</button>
+      <button class="btn-save" onclick="saveWorkout()">Spara pass ✓</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let workouts = JSON.parse(localStorage.getItem('workouts_sv') || '[]');
+let selectedType = 'Löpning';
+let selectedEmoji = '🏃';
+const iconColors = {'Löpning':'icon-red','Styrka':'icon-orange','Cykling':'icon-blue','Simning':'icon-blue','Yoga':'icon-purple','HIIT':'icon-red','Fotboll':'icon-green','Annat':'icon-green'};
+
+function init() {
+  document.getElementById('inp-date').value = new Date().toISOString().split('T')[0];
+  renderAll();
+}
+
+function renderAll() {
+  renderWeekDays();
+  updateSummary();
+  renderRecent();
+  renderHistory();
+  renderStats();
+}
+
+function renderWeekDays() {
+  const days = ['Mån','Tis','Ons','Tor','Fre','Lör','Sön'];
+  const today = new Date();
+  const dow = (today.getDay() + 6) % 7;
+  const week = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - dow + i);
+    week.push(d.toISOString().split('T')[0]);
+  }
+  const todayStr = today.toISOString().split('T')[0];
+  const activeDays = new Set(workouts.map(w => w.date));
+  document.getElementById('week-days').innerHTML = days.map((d, i) => {
+    const isActive = activeDays.has(week[i]);
+    const isToday = week[i] === todayStr;
+    let cls = isActive ? 'day-active' : (isToday ? 'day-today' : 'day-inactive');
+    return `<div class="day-col">
+      <div class="day-dot ${cls}">${isActive ? '✓' : (isToday ? '•' : '')}</div>
+      <div class="day-label">${d}</div>
+    </div>`;
+  }).join('');
+}
+
+function updateSummary() {
+  const today = new Date();
+  const dow = (today.getDay() + 6) % 7;
+  const weekStart = new Date(today);
+  weekStart.setDate(today.getDate() - dow);
+  weekStart.setHours(0,0,0,0);
+  const ww = workouts.filter(w => new Date(w.date) >= weekStart);
+  document.getElementById('total-kcal').textContent = ww.reduce((a,w) => a+(w.kcal||0),0).toLocaleString('sv');
+  document.getElementById('total-min').textContent = ww.reduce((a,w) => a+(w.duration||0),0);
+  document.getElementById('total-sessions').textContent = ww.length;
+}
+
+function workoutCard(w) {
+  const col = iconColors[w.type] || 'icon-green';
+  const dateStr = new Date(w.date).toLocaleDateString('sv-SE', {weekday:'short', month:'short', day:'numeric'});
+  return `<div class="workout-item">
+    <div class="workout-icon ${col}">${w.emoji}</div>
+    <div class="workout-info">
+      <div class="workout-name">${w.type}</div>
+      <div class="workout-meta">${w.duration} min${w.note ? ' · ' + w.note : ''}</div>
+    </div>
+    <div class="workout-right">
+      <div class="workout-kcal">${w.kcal ? w.kcal + ' kcal' : '–'}</div>
+      <div class="workout-date">${dateStr}</div>
+    </div>
+  </div>`;
+}
+
+function renderRecent() {
+  const sorted = [...workouts].sort((a,b) => new Date(b.date)-new Date(a.date)).slice(0,5);
+  document.getElementById('recent-list').innerHTML = sorted.length
+    ? sorted.map(workoutCard).join('')
+    : `<div class="empty-state"><div class="icon">🏅</div><p>Inga pass ännu.<br>Lägg till ditt första träningspass!</p></div>`;
+}
+
+function renderHistory() {
+  const sorted = [...workouts].sort((a,b) => new Date(b.date)-new Date(a.date));
+  document.getElementById('history-list').innerHTML = sorted.length
+    ? sorted.map(workoutCard).join('')
+    : `<div class="empty-state"><div class="icon">📋</div><p>Historiken är tom.</p></div>`;
+}
+
+function renderStats() {
+  const typeCounts = {};
+  let totalKcal = 0, totalMin = 0;
+  workouts.forEach(w => {
+    typeCounts[w.type] = (typeCounts[w.type]||0)+1;
+    totalKcal += w.kcal||0;
+    totalMin += w.duration||0;
+  });
+  const sorted = Object.entries(typeCounts).sort((a,b)=>b[1]-a[1]);
+  const max = sorted[0]?.[1]||1;
+  document.getElementById('type-stats').innerHTML = sorted.length
+    ? sorted.map(([t,c]) => `<div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px;">
+          <span style="font-weight:500;color:#1C1C1E;">${t}</span>
+          <span style="color:#8E8E93;">${c} pass</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(c/max*100)}%"></div></div>
+      </div>`).join('')
+    : '<p style="color:#8E8E93;font-size:14px;">Ingen data ännu.</p>';
+
+  document.getElementById('all-time-stats').innerHTML = [
+    {icon:'🔥',val:totalKcal.toLocaleString('sv'),label:'Total kcal'},
+    {icon:'⏱',val:totalMin,label:'Total minuter'},
+    {icon:'📅',val:workouts.length,label:'Antal pass'},
+    {icon:'⭐',val:workouts.length?Math.round(totalMin/workouts.length):0,label:'Snitt min/pass'}
+  ].map(s=>`<div class="alltime-card">
+    <div class="alltime-icon">${s.icon}</div>
+    <div class="alltime-val">${s.val}</div>
+    <div class="alltime-lbl">${s.label}</div>
+  </div>`).join('');
+}
+
+function switchTab(btn, tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  ['overview','history','stats'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('hidden', t !== tab);
+  });
+}
+
+function selectType(el, type, emoji) {
+  document.querySelectorAll('.type-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedType = type; selectedEmoji = emoji;
+}
+
+function openModal() {
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('inp-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('inp-duration').value = '';
+  document.getElementById('inp-kcal').value = '';
+  document.getElementById('inp-note').value = '';
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function saveWorkout() {
+  const duration = parseInt(document.getElementById('inp-duration').value);
+  const kcal = parseInt(document.getElementById('inp-kcal').value)||0;
+  const date = document.getElementById('inp-date').value;
+  const note = document.getElementById('inp-note').value.trim();
+  if (!duration || !date) { alert('Ange minst datum och antal minuter.'); return; }
+  workouts.push({type:selectedType, emoji:selectedEmoji, duration, kcal, date, note, id:Date.now()});
+  localStorage.setItem('workouts_sv', JSON.stringify(workouts));
+  closeModal();
+  renderAll();
+}
+
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+init();
+</script>
+</body>
+</html>
